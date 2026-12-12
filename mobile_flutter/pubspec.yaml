@@ -1,13 +1,16 @@
 name: yoosee_pro_app
-description: App de camera estilo Yoosee Pro com mosaico, PTZ, nuvem e AI Care.
+description: App de camera estilo Yoosee Pro com player RTSP real, mosaico, PTZ, nuvem e AI Care.
 publish_to: "none"
-version: 1.0.0+1
+version: 1.0.1+2
 environment:
   sdk: ">=3.3.0 <4.0.0"
 dependencies:
   flutter:
     sdk: flutter
   http: ^1.2.2
+  media_kit: ^1.1.11
+  media_kit_video: ^1.2.5
+  media_kit_libs_video: ^1.0.5
   qr_flutter: ^4.1.0
   provider: ^6.1.2
 dev_dependencies:
