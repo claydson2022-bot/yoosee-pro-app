@@ -3,12 +3,14 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build-android-apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -21,9 +23,18 @@ jobs:
           if [ ! -d "android" ]; then
             flutter create . --platforms=android
           fi
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "android.permission.INTERNET" "$MANIFEST"; then
+            sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application android:usesCleartextTraffic="true"/' "$MANIFEST"
+          fi
           flutter pub get
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: yoosee-pro-android-apk
           path: mobile_flutter/build/app/outputs/flutter-apk/app-release.apk
+      - name: Publicar Release com APK direto
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.0.${{ github.run_number }}" mobile_flutter/build/app/outputs/flutter-apk/app-release.apk --title "Yoosee Pro v1.0.${{ github.run_number }}" --notes "APK Android com player RTSP real e recursos AI Care"
